@@ -101,6 +101,6 @@ from authenticated records.
 - **Client**: Vercel project, root directory `client` (Vite preset).
   `client/vercel.json` forwards `/api/*` to the Render API, so the client
   keeps calling `/api` exactly as in development. If the Render URL is
-  not `waypoint-api.onrender.com`, update it in `client/vercel.json`.
+  not `waypoint-api-0sfj.onrender.com`, update it in `client/vercel.json`.
 - The free Render plan sleeps after ~15 minutes idle; the first request
   afterwards takes up to a minute. Open `<api-url>/api/health` before a demo.
