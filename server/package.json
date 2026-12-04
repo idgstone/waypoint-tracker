@@ -1,7 +1,7 @@
 {
   "name": "waypoint-server",
   "version": "1.0.0",
-  "description": "Waypoint API server — Node.js/Express backend for the Waypoint application tracker",
+  "description": "Waypoint API server \u2014 Node.js/Express backend for the Waypoint application tracker",
   "main": "index.js",
   "type": "module",
   "scripts": {
@@ -17,5 +17,8 @@
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^8.5.0"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

@@ -90,3 +90,17 @@ Stop Vite and remove the opt-in with `Remove-Item Env:VITE_ENABLE_PREVIEWS` befo
 restarting for a clean demo. Production builds never enable preview entry points,
 even if the variable is set. Preview fixtures and browser storage remain separate
 from authenticated records.
+
+## Deployment
+
+- **API**: Render web service, root directory `server`, build `npm install`,
+  start `npm start`. Environment: `MONGODB_URI`, `JWT_SECRET`,
+  `CLIENT_URL` (the Vercel URL), optional `EMAIL_SERVICE_API_KEY` and
+  `EMAIL_FROM_ADDRESS`. Atlas Network Access must allow `0.0.0.0/0`
+  because Render's outbound IPs change.
+- **Client**: Vercel project, root directory `client` (Vite preset).
+  `client/vercel.json` forwards `/api/*` to the Render API, so the client
+  keeps calling `/api` exactly as in development. If the Render URL is
+  not `waypoint-api.onrender.com`, update it in `client/vercel.json`.
+- The free Render plan sleeps after ~15 minutes idle; the first request
+  afterwards takes up to a minute. Open `<api-url>/api/health` before a demo.
