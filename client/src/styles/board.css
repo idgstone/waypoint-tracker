@@ -90,3 +90,4 @@
 @media (max-width: 650px) {
   .application-detail, .application-date-fields { grid-template-columns: 1fr; }
 }
+.detail-unsaved { color: #b45309; font-weight: 600; font-size: 0.875rem; }

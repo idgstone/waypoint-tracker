@@ -12,6 +12,12 @@ export default function Analytics({ applications }) {
   </label>} />;
 }
 
+// Share of all applications in the period, e.g. "60%". Usability testing showed
+// people look for "what % of my applications reached X", not stage-to-stage rates.
+export function shareOfTotal(count, total) {
+  return total > 0 ? `${Math.round((count / total) * 100)}%` : "—";
+}
+
 export function AnalyticsView({ data, filters, loading = false, error = "", onRetry }) {
   const stages = data?.stages || [];
   return <main className="content-container analytics-page">
@@ -22,27 +28,34 @@ export function AnalyticsView({ data, filters, loading = false, error = "", onRe
     {loading && <p role="status">Loading analytics...</p>}
     {error && <p role="alert">{error} <button type="button" className="button button--secondary" onClick={onRetry}>Retry</button></p>}
     {data && <>
+    {data.total > 0 && <section className="analytics-headline" aria-labelledby="headline-title">
+      <h2 id="headline-title">Of your {data.total} application{data.total === 1 ? "" : "s"}</h2>
+      <ul>{stages.slice(1).map(({ id, label, count }) => <li key={id} className={`analytics-stage--${id}`}>
+        <strong>{shareOfTotal(count, data.total)}</strong> reached {label} <span>({count} of {data.total})</span>
+      </li>)}</ul>
+    </section>}
+    <h2 className="analytics-section-title">Where your applications are now</h2>
     <div className="analytics-stats" aria-live="polite">
       {stages.map(({ id, label, currentCount }) => <div key={id} className={`analytics-stat analytics-stage--${id}`}>
-        <strong>{currentCount}</strong><span>{label}</span>
+        <strong>{currentCount}</strong><span>Now in {label}</span>
       </div>)}
     </div>
-    <p className="analytics-rejected">Currently Rejected: <strong>{data.rejected}</strong></p>
+    <p className="analytics-rejected">Now rejected: <strong>{data.rejected}</strong></p>
     <section className="analytics-funnel" aria-labelledby="funnel-title">
-      <h2 id="funnel-title">Conversion Funnel</h2>
+      <h2 id="funnel-title">How far your applications got</h2>
       {data.total === 0 ? <p className="analytics-empty">No applications in this period. Add your first application on the Board, or choose another period.</p> :
         <div className="analytics-chart" aria-hidden="true">
-          {stages.map(({ id, label, count, height, percentage }, index) => <div key={id} className={`analytics-chart-column analytics-stage--${id}`}>
+          {stages.map(({ id, label, count, height }) => <div key={id} className={`analytics-chart-column analytics-stage--${id}`}>
             <div className="analytics-bar-space"><div className="analytics-bar" style={{ height: `${height}%` }} /></div>
-            <p>{label} · {count}{index > 0 && ` · ${percentage}`}</p>
+            <p>{label}<br />{count} reached · {shareOfTotal(count, data.total)}</p>
           </div>)}
         </div>}
       <table className="analytics-summary">
-        <caption>Current stages and cumulative funnel for the selected period — {data.total} applications</caption>
-        <thead><tr><th scope="col">Stage</th><th scope="col">Currently</th><th scope="col">Reached</th><th scope="col">Compared with preceding stage</th></tr></thead>
-        <tbody>{stages.map(({ id, label, currentCount, count, percentage }) => <tr key={id}><th scope="row">{label}</th><td>{currentCount}</td><td>{count}</td><td>{percentage}</td></tr>)}</tbody>
+        <caption>All stages for the selected period ({data.total} applications)</caption>
+        <thead><tr><th scope="col">Stage</th><th scope="col">Now</th><th scope="col">Reached</th><th scope="col">% of all applications</th><th scope="col">% of previous stage</th></tr></thead>
+        <tbody>{stages.map(({ id, label, currentCount, count, percentage }) => <tr key={id}><th scope="row">{label}</th><td>{currentCount}</td><td>{count}</td><td>{shareOfTotal(count, data.total)}</td><td>{percentage}</td></tr>)}</tbody>
       </table>
-      <p className="analytics-explanation">Cards show current stages. The funnel uses the furthest stage in history, inferring skipped earlier stages; current stage is used when history is empty. Rejected is separate from Offer and retains earlier progress. Rates compare cumulative totals, rather than direct transitions. Applied in the funnel includes every application in this period.</p>
+      <p className="analytics-explanation"><strong>Now</strong> counts where each application sits today. <strong>Reached</strong> counts every application that got at least that far, even if it later moved on or was rejected. So an application now at Interview also counts as having reached Online Assessment.</p>
     </section>
     </>}
   </main>;
