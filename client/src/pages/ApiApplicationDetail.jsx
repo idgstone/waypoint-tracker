@@ -91,28 +91,17 @@ export default function ApiApplicationDetail({ application, service, onRecord, o
     {!ready ? <p role="status">{loadError ? "Application details could not be loaded." : "Loading application details..."}</p> : <div className="application-detail">
       <section className="card" aria-label="Application information" aria-busy={busy}>
         <p>{application.role}</p><StageTag stage={application.stage} />
-        <h2>Applied date</h2><p><time dateTime={application.dateApplied}>{application.appliedDate}</time></p>
-        <h2>Deadline / reminder</h2><p>{application.deadline || "No deadline set"}</p>
-        <p>Application reminder preference {application.reminder ? "on" : "off"}. Email delivery also depends on account preferences and the server reminder service.</p>
-        <h2>Stage history</h2><ol>{application.history.map((entry) => <li key={entry.id}>{applicationStages[entry.stage]} · <time dateTime={entry.date}>{new Date(entry.date).toLocaleString()}</time></li>)}</ol>
         <form onSubmit={async (event) => {
           event.preventDefault();
           if (stage === application.stage) { setNotice("Stage unchanged. No history entry added."); return; }
           try { await perform(async () => onStageUpdate(application.id, stage), "Stage saved."); }
           catch (failure) { setError(`${failure.message} Your stage choice is retained. Refresh details to check the server before retrying.`); }
         }}>
-          <div className="application-field"><label htmlFor="api-stage">Stage</label><select id="api-stage" value={stage} disabled={busy} onChange={(event) => setStage(event.target.value)}>{Object.entries(applicationStages).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></div>
-          <button className="button" disabled={busy}>Update Stage</button>
+          <div className="application-field"><label htmlFor="api-stage">Change stage</label><select id="api-stage" value={stage} disabled={busy} onChange={(event) => setStage(event.target.value)} aria-describedby={stage !== application.stage ? "api-stage-unsaved" : undefined}>{Object.entries(applicationStages).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></div>
+          {stage !== application.stage && <p id="api-stage-unsaved" className="detail-unsaved" role="status">Not saved yet. Click Save stage to record the move.</p>}
+          <button className="button" disabled={busy}>Save stage</button>
         </form>
         <h2>Notes</h2>
-        {application.noteRecords.length === 0 && <p>No notes yet.</p>}
-        {application.noteRecords.map((note) => <div key={note._id}>
-          <NoteEditor note={note} disabled={busy} onSave={(text) => perform(async () => {
-            const saved = await service.note(application.id, text, note._id);
-            if (alive.current) updateNotes(application.noteRecords.map((item) => item._id === saved._id ? saved : item));
-          }, "Note saved.")} />
-          <button className="auth-link" disabled={busy} onClick={() => setDeleteNote(note)}>Delete note</button>
-        </div>)}
         <form onSubmit={async (event) => {
           event.preventDefault();
           if (!initialNoteDraft.trim()) { setError("Enter note text."); return; }
@@ -125,9 +114,21 @@ export default function ApiApplicationDetail({ application, service, onRecord, o
             if (!failure.status || failure.status >= 500) setNoteUncertain(true);
           }
         }}>
-          <div className="application-field"><label htmlFor="api-new-note">New note</label><textarea id="api-new-note" value={initialNoteDraft} disabled={busy} onChange={(event) => onDraft(event.target.value)} /></div>
+          <div className="application-field"><label htmlFor="api-new-note">Add a note</label><textarea id="api-new-note" value={initialNoteDraft} disabled={busy} onChange={(event) => onDraft(event.target.value)} /></div>
           <button className="button button--secondary" disabled={busy || noteUncertain}>Add Note</button>
         </form>
+        {application.noteRecords.length === 0 && <p>No notes yet.</p>}
+        {application.noteRecords.map((note) => <div key={note._id}>
+          <NoteEditor note={note} disabled={busy} onSave={(text) => perform(async () => {
+            const saved = await service.note(application.id, text, note._id);
+            if (alive.current) updateNotes(application.noteRecords.map((item) => item._id === saved._id ? saved : item));
+          }, "Note saved.")} />
+          <button className="auth-link" disabled={busy} onClick={() => setDeleteNote(note)}>Delete note</button>
+        </div>)}
+        <h2>Applied date</h2><p><time dateTime={application.dateApplied}>{application.appliedDate}</time></p>
+        <h2>Deadline / reminder</h2><p>{application.deadline || "No deadline set"}</p>
+        <p>Application reminder preference {application.reminder ? "on" : "off"}. Email delivery also depends on account preferences and the server reminder service.</p>
+        <h2>Stage history</h2><ol>{application.history.map((entry) => <li key={entry.id}>{applicationStages[entry.stage]} · <time dateTime={entry.date}>{new Date(entry.date).toLocaleString()}</time></li>)}</ol>
         <button className="auth-link" disabled={busy} onClick={() => setRetry((value) => value + 1)}>Refresh details</button>
         <button className="button button--secondary detail-delete" disabled={busy} onClick={onDelete}>Delete application</button>
       </section>
